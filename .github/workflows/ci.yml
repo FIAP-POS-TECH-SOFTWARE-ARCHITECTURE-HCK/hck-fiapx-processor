@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    uses: FIAP-POS-TECH-SOFTWARE-ARCHITECTURE-HCK/.github/.github/workflows/ci-servico-node.yml@main
+    with:
+      servico: processor
+      usa-prisma: false
+      tem-integracao: false

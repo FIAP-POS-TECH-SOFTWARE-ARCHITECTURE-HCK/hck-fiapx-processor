@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiapx.local/contratos/payloads/VideoProcessado.schema.json",
+  "title": "VideoProcessado",
+  "type": "object",
+  "required": ["videoId", "usuarioId", "chaveZip", "tamanhoZipBytes", "quantidadeFrames", "duracaoProcessamentoMs", "email", "nome", "nomeArquivo"],
+  "additionalProperties": true,
+  "properties": {
+    "videoId": { "type": "string", "format": "uuid" },
+    "usuarioId": { "type": "string", "format": "uuid" },
+    "chaveZip": { "type": "string", "pattern": "^zips/[0-9a-f-]{36}/[0-9a-f-]{36}\\.zip$" },
+    "tamanhoZipBytes": { "type": "integer", "minimum": 1 },
+    "quantidadeFrames": { "type": "integer", "minimum": 1 },
+    "duracaoProcessamentoMs": { "type": "integer", "minimum": 0 },
+    "email": { "type": "string", "format": "email" },
+    "nome": { "type": "string", "minLength": 1 },
+    "nomeArquivo": { "type": "string", "minLength": 1, "maxLength": 255 }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiapx.local/contratos/payloads/ProcessamentoIniciado.schema.json",
+  "title": "ProcessamentoIniciado",
+  "type": "object",
+  "required": ["videoId", "usuarioId", "tentativa"],
+  "additionalProperties": true,
+  "properties": {
+    "videoId": { "type": "string", "format": "uuid" },
+    "usuarioId": { "type": "string", "format": "uuid" },
+    "tentativa": { "type": "integer", "minimum": 1 }
+  }
+}

@@ -18,6 +18,7 @@ Thumbs.db
 
 # Tests
 /coverage
+/coverage-integracao
 /.nyc_output
 /.scannerwork
 

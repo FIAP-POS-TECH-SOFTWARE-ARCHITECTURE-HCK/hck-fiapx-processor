@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiapx.local/contratos/payloads/VideoFalhou.schema.json",
+  "title": "VideoFalhou",
+  "type": "object",
+  "required": ["videoId", "usuarioId", "codigo", "motivo", "email", "nome", "nomeArquivo"],
+  "additionalProperties": true,
+  "properties": {
+    "videoId": { "type": "string", "format": "uuid" },
+    "usuarioId": { "type": "string", "format": "uuid" },
+    "codigo": { "enum": ["FORMATO_INVALIDO", "SEM_FRAMES", "ERRO_FFMPEG", "VIDEO_MUITO_LONGO", "ESGOTOU_TENTATIVAS"] },
+    "motivo": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "email": { "type": "string", "format": "email" },
+    "nome": { "type": "string", "minLength": 1 },
+    "nomeArquivo": { "type": "string", "minLength": 1, "maxLength": 255 }
+  }
+}
