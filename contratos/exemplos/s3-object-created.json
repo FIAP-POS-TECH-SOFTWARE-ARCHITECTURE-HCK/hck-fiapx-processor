@@ -1,0 +1,25 @@
+{
+  "Records": [
+    {
+      "eventVersion": "2.1",
+      "eventSource": "aws:s3",
+      "awsRegion": "us-east-1",
+      "eventTime": "2026-12-12T18:00:00.000Z",
+      "eventName": "ObjectCreated:Post",
+      "s3": {
+        "s3SchemaVersion": "1.0",
+        "configurationId": "uploads",
+        "bucket": {
+          "name": "hck-fiapx-videos-homolog-123456789012",
+          "arn": "arn:aws:s3:::hck-fiapx-videos-homolog-123456789012"
+        },
+        "object": {
+          "key": "uploads/3f6c2a1e-8b4d-4c7a-9e2f-1a2b3c4d5e6f/7d9e4b2c-1f3a-4e5b-8c6d-2b3c4d5e6f70.mp4",
+          "size": 1048576,
+          "eTag": "9b2cf535f27731c974343645a3985328",
+          "sequencer": "0065A1B2C3D4E5F601"
+        }
+      }
+    }
+  ]
+}

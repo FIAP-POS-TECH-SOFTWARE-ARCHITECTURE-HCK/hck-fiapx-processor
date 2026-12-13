@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiapx.local/contratos/payloads/UsuarioExcluido.schema.json",
+  "title": "UsuarioExcluido",
+  "type": "object",
+  "required": ["usuarioId"],
+  "additionalProperties": true,
+  "properties": {
+    "usuarioId": { "type": "string", "format": "uuid" }
+  }
+}

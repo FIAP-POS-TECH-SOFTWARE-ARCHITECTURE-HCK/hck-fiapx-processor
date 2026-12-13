@@ -1,0 +1,17 @@
+{
+  "eventoId": "2dab8c5e-4f6a-4b3c-9d9e-7a8f9b0c1d23",
+  "tipo": "VideoFalhou",
+  "versao": 1,
+  "ocorridoEm": "2026-12-12T18:00:09.000Z",
+  "origem": "processor",
+  "correlacaoId": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+  "payload": {
+    "videoId": "7d9e4b2c-1f3a-4e5b-8c6d-2b3c4d5e6f70",
+    "usuarioId": "3f6c2a1e-8b4d-4c7a-9e2f-1a2b3c4d5e6f",
+    "codigo": "FORMATO_INVALIDO",
+    "motivo": "O arquivo enviado não contém um stream de vídeo reconhecível.",
+    "email": "maria@exemplo.com",
+    "nome": "Maria Souza",
+    "nomeArquivo": "férias na praia.mp4"
+  }
+}

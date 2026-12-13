@@ -1,0 +1,17 @@
+{
+  "eventoId": "3ebc9d6f-5a7b-4c4d-8eaf-8b9c0d1e2f34",
+  "tipo": "VideoFalhou",
+  "versao": 1,
+  "ocorridoEm": "2026-12-12T18:20:00.000Z",
+  "origem": "video",
+  "correlacaoId": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+  "payload": {
+    "videoId": "7d9e4b2c-1f3a-4e5b-8c6d-2b3c4d5e6f70",
+    "usuarioId": "3f6c2a1e-8b4d-4c7a-9e2f-1a2b3c4d5e6f",
+    "codigo": "ESGOTOU_TENTATIVAS",
+    "motivo": "O processamento falhou 3 vezes seguidas. Tente enviar o vídeo novamente.",
+    "email": "maria@exemplo.com",
+    "nome": "Maria Souza",
+    "nomeArquivo": "férias na praia.mp4"
+  }
+}

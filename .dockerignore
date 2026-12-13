@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.git
+.github
+.claude
+.superpowers
+.scannerwork
+test
+*.log
+.env
+.env.*
+!.env.example

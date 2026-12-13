@@ -1,0 +1,9 @@
+{
+  "eventoId": "4fcd0e7a-6b8c-4d5e-9fb0-9c0d1e2f3a45",
+  "tipo": "UsuarioExcluido",
+  "versao": 1,
+  "ocorridoEm": "2026-12-12T19:00:00.000Z",
+  "origem": "auth",
+  "correlacaoId": "5a0e1f8b-7c9d-4e6f-a0c1-0d1e2f3a4b56",
+  "payload": { "usuarioId": "3f6c2a1e-8b4d-4c7a-9e2f-1a2b3c4d5e6f" }
+}

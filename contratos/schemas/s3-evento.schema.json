@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fiapx.local/contratos/s3-evento.schema.json",
+  "title": "Evento de notificação do S3 (corpo raw na fila)",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["Records"],
+      "properties": {
+        "Records": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["eventName", "s3"],
+            "properties": {
+              "eventName": { "type": "string", "pattern": "^ObjectCreated:" },
+              "s3": {
+                "type": "object",
+                "required": ["bucket", "object"],
+                "properties": {
+                  "bucket": {
+                    "type": "object",
+                    "required": ["name"],
+                    "properties": { "name": { "type": "string", "minLength": 1 } }
+                  },
+                  "object": {
+                    "type": "object",
+                    "required": ["key"],
+                    "properties": {
+                      "key": { "type": "string", "minLength": 1 },
+                      "size": { "type": "integer", "minimum": 0 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["Event"],
+      "properties": {
+        "Event": { "const": "s3:TestEvent" }
+      }
+    }
+  ]
+}
