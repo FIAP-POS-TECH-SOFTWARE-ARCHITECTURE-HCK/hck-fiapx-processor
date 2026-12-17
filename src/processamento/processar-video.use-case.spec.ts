@@ -47,8 +47,8 @@ function criar() {
 		armazenamento: {
 			lerOriginal: jest.fn(registrar("lerOriginal", original as MetadadosOriginal | null)),
 			lerZipConcluido: jest.fn(registrar("lerZipConcluido", null as { quantidadeFrames: number; tamanhoBytes: number } | null)),
-			baixar: jest.fn(registrar("baixar")),
-			apagar: jest.fn(registrar("apagar")),
+			baixar: jest.fn(registrar<void>("baixar")),
+			apagar: jest.fn(registrar<void>("apagar")),
 		},
 		empacotador: { enviar: jest.fn(registrar("empacotar", { tamanhoBytes: 4321 })) },
 		sondagem: { validar: jest.fn(registrar("sondar", { temVideo: true, duracaoSegundos: 3 })) },
