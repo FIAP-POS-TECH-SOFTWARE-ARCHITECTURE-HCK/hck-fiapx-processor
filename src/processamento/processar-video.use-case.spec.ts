@@ -5,6 +5,8 @@ import type { UploadRecebido } from "../contratos/extrair-upload";
 import type { EnvelopeEvento } from "../mensageria/envelope";
 import { idEvento } from "../mensageria/id-evento";
 import type { MetadadosOriginal } from "./armazenamento.s3";
+import { registroMetricas } from "../common/metrics/metricas";
+import { resultadosProcessamento } from "../common/metrics/metricas-processamento";
 import { FalhaPermanente } from "./erros-processamento";
 import { ProcessarVideoUseCase } from "./processar-video.use-case";
 
@@ -210,5 +212,35 @@ describe("ProcessarVideoUseCase", () => {
 		erro.dep.empacotador.enviar.mockRejectedValue(new Error("disco cheio"));
 		expect(await erro.casoDeUso.executar(upload, { tentativa: 1 })).toBe("FALHA_TRANSITORIA");
 		expect(await existe(join(base, VIDEO))).toBe(false);
+	});
+});
+
+describe("ProcessarVideoUseCase (métricas)", () => {
+	const contagem = async (resultado: string, codigo = "") => {
+		const metrica = (await registroMetricas.getMetricsAsJSON()).find((m) => m.name === "fiapx_processamento_resultado_total");
+		return metrica?.values.find((v) => v.labels.resultado === resultado && v.labels.codigo === codigo)?.value ?? 0;
+	};
+
+	beforeEach(() => resultadosProcessamento.reset());
+
+	it("conta sucesso e falha permanente com o código, e volta o gauge para 0", async () => {
+		const base = await mkdtemp(join(tmpdir(), "metricas-"));
+		const sucesso = criar();
+		sucesso.dep.config.diretorioTrabalho = base;
+		const falha = criar();
+		falha.dep.config.diretorioTrabalho = base;
+		falha.dep.sondagem.validar.mockRejectedValue(new FalhaPermanente("VIDEO_MUITO_LONGO", "longo"));
+		sucesso.dep.sondagem.validar.mockImplementation(async () => {
+			expect(await registroMetricas.metrics()).toContain("fiapx_processamento_em_andamento 1");
+			return { temVideo: true, duracaoSegundos: 3 };
+		});
+
+		await new ProcessarVideoUseCase(sucesso.dep).executar(upload, { tentativa: 1 });
+		await new ProcessarVideoUseCase(falha.dep).executar(upload, { tentativa: 1 });
+
+		expect(await contagem("SUCESSO")).toBe(1);
+		expect(await contagem("FALHA_PERMANENTE", "VIDEO_MUITO_LONGO")).toBe(1);
+		expect(await registroMetricas.metrics()).toContain("fiapx_processamento_em_andamento 0");
+		await rm(base, { recursive: true, force: true });
 	});
 });

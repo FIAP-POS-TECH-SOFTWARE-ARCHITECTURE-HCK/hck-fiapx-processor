@@ -1,0 +1,78 @@
+# Sem "replicas": quem decide é o ScaledObject (KEDA), pela quantidade de mensagens na fila.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hck-fiapx-processor
+  labels:
+    app: hck-fiapx-processor
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: hck-fiapx-processor
+  template:
+    metadata:
+      labels:
+        app: hck-fiapx-processor
+    spec:
+      # Tempo para terminar o vídeo atual no SIGTERM (o worker espera até ESPERA_DESLIGAMENTO_MS).
+      terminationGracePeriodSeconds: 900
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: processor
+          # Trocada pelo CD (kustomize edit set image) pela imagem do ECR com a tag <ambiente>-<sha>.
+          image: hck-fiapx-processor
+          ports:
+            - name: http
+              containerPort: 3003
+          envFrom:
+            - configMapRef:
+                name: hck-fiapx-processor-config
+            - secretRef:
+                name: hck-fiapx-processor-secrets
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1Gi
+              ephemeral-storage: 4Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+              ephemeral-storage: 8Gi
+          volumeMounts:
+            - name: trabalho
+              mountPath: /trabalho
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+            failureThreshold: 4
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+      volumes:
+        # Vídeo baixado e frames; apagado a cada vídeo e descartado com o pod.
+        - name: trabalho
+          emptyDir:
+            sizeLimit: 8Gi

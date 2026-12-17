@@ -12,7 +12,10 @@ RUN npm run build && npm prune --omit=dev
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
+# ffmpeg/ffprobe para extrair os frames; /trabalho recebe o emptyDir do pod (vídeo e frames temporários).
+RUN apk add --no-cache ffmpeg && mkdir -p /trabalho && chown node:node /trabalho
 ENV NODE_ENV=production
+ENV DIRETORIO_TRABALHO=/trabalho
 COPY --chown=node:node package*.json ./
 COPY --chown=node:node --from=build /app/node_modules ./node_modules
 COPY --chown=node:node --from=build /app/dist ./dist

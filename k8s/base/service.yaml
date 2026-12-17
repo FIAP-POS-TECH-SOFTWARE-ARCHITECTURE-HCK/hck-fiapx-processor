@@ -1,0 +1,15 @@
+# Só para o /health (smoke do CD) e o /metrics (Prometheus); o worker não recebe requisições de negócio.
+apiVersion: v1
+kind: Service
+metadata:
+  name: hck-fiapx-processor
+  labels:
+    app: hck-fiapx-processor
+spec:
+  type: ClusterIP
+  selector:
+    app: hck-fiapx-processor
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

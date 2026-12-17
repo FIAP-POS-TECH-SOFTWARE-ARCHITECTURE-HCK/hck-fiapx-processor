@@ -1,0 +1,15 @@
+# Lido pelo Prometheus do kube-prometheus-stack (aceita ServiceMonitor de qualquer namespace).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: hck-fiapx-processor
+  labels:
+    app: hck-fiapx-processor
+spec:
+  selector:
+    matchLabels:
+      app: hck-fiapx-processor
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

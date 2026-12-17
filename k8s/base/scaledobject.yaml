@@ -1,0 +1,32 @@
+# Escala pela fila de processamento: 1 pod por mensagem visível (cada pod processa 1 vídeo por vez).
+# O scaler lê a fila com a credencial do operator do KEDA (podIdentity aws sem roleArn), como no hck-fiapx-infra-k8s.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: hck-fiapx-processor-aws
+spec:
+  podIdentity:
+    provider: aws
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: hck-fiapx-processor
+spec:
+  scaleTargetRef:
+    name: hck-fiapx-processor
+  # Os overlays definem mínimo e máximo por ambiente.
+  minReplicaCount: 0
+  maxReplicaCount: 5
+  pollingInterval: 15
+  cooldownPeriod: 120
+  triggers:
+    - type: aws-sqs-queue
+      authenticationRef:
+        name: hck-fiapx-processor-aws
+      metadata:
+        # URL lida do ambiente do container (Secret vindo do SSM /fiapx/<env>/sqs-processamento-url).
+        queueURLFromEnv: SQS_PROCESSAMENTO_URL
+        queueLength: "1"
+        awsRegion: us-east-1
+        scaleOnInFlight: "true"
