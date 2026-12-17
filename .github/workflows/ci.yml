@@ -17,4 +17,4 @@ jobs:
     with:
       servico: processor
       usa-prisma: false
-      tem-integracao: false
+      instala-ffmpeg: true
