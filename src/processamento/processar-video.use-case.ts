@@ -2,6 +2,7 @@ import { Logger } from "@nestjs/common";
 import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { normalizarCorrelacaoId } from "../common/logging/correlacao";
+import { processamentoEmAndamento, registrarResultado } from "../common/metrics/metricas-processamento";
 import type { UploadRecebido } from "../contratos/extrair-upload";
 import { criarEnvelope } from "../mensageria/envelope";
 import { idEvento } from "../mensageria/id-evento";
@@ -25,6 +26,8 @@ export type DependenciasProcessamento = {
 	config: ConfigProcessamento;
 };
 
+type Medicao = { codigo?: string; frames?: number };
+
 type DadosVideo = { upload: UploadRecebido; original: MetadadosOriginal; chaveZip: string; correlacaoId: string };
 
 export const chaveZipDo = (upload: UploadRecebido): string => `zips/${upload.usuarioId}/${upload.videoId}.zip`;
@@ -40,6 +43,23 @@ export class ProcessarVideoUseCase {
 
 	async executar(upload: UploadRecebido, ctx: { tentativa: number }): Promise<ResultadoProcessamento> {
 		const inicio = Date.now();
+		const medicao: Medicao = {};
+		processamentoEmAndamento.set(1);
+		try {
+			const resultado = await this.processar(upload, ctx, medicao, inicio);
+			registrarResultado(resultado, (Date.now() - inicio) / 1000, medicao);
+			return resultado;
+		} finally {
+			processamentoEmAndamento.set(0);
+		}
+	}
+
+	private async processar(
+		upload: UploadRecebido,
+		ctx: { tentativa: number },
+		medicao: Medicao,
+		inicio: number,
+	): Promise<ResultadoProcessamento> {
 		const dirTrabalho = join(this.dep.config.diretorioTrabalho, upload.videoId);
 		let dados: DadosVideo | undefined;
 		try {
@@ -81,9 +101,14 @@ export class ProcessarVideoUseCase {
 			await this.publicarProcessado(dados, frames.length, tamanhoBytes, Date.now() - inicio);
 			await this.dep.armazenamento.apagar(upload.bucket, upload.chave);
 			this.logger.log({ evento: "processamento.concluido", videoId: upload.videoId, frames: frames.length });
+			medicao.frames = frames.length;
 			return "SUCESSO";
 		} catch (erro) {
-			if (erro instanceof FalhaPermanente && dados) return this.registrarFalha(dados, erro);
+			if (erro instanceof FalhaPermanente && dados) {
+				const resultado = await this.registrarFalha(dados, erro);
+				if (resultado === "FALHA_PERMANENTE") medicao.codigo = erro.codigo;
+				return resultado;
+			}
 			this.logger.error({ evento: "processamento.falha_transitoria", videoId: upload.videoId, erro: (erro as Error).message });
 			return "FALHA_TRANSITORIA";
 		} finally {

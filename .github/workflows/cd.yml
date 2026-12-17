@@ -1,0 +1,26 @@
+name: CD
+
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Ambiente do deploy
+        type: choice
+        options: [homolog, prod]
+        default: homolog
+
+jobs:
+  cd:
+    uses: FIAP-POS-TECH-SOFTWARE-ARCHITECTURE-HCK/.github/.github/workflows/cd-servico-k8s.yml@main
+    with:
+      servico: processor
+      # develop → homolog, main → prod; no disparo manual vale o input.
+      ambiente: ${{ inputs.ambiente || (github.ref_name == 'main' && 'prod' || 'homolog') }}
+      executa-migrations: false
+      smoke-path: /health
+      ssm-segredos: |
+        SQS_PROCESSAMENTO_URL=/fiapx/{ambiente}/sqs-processamento-url
+        SNS_TOPICO_EVENTOS_ARN=/fiapx/{ambiente}/sns-eventos-arn
+    secrets: inherit

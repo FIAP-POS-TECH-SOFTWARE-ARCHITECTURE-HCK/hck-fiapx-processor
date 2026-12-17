@@ -1,0 +1,14 @@
+# Configuração não sensível. Fila e tópico vêm do Secret hck-fiapx-processor-secrets (SSM, pelo CD).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hck-fiapx-processor-config
+  labels:
+    app: hck-fiapx-processor
+data:
+  PORT: "3003"
+  AWS_REGION: us-east-1
+  LOG_LEVEL: info
+  DIRETORIO_TRABALHO: /trabalho
+  DURACAO_MAXIMA_SEGUNDOS: "1800"
+  ESPERA_DESLIGAMENTO_MS: "870000"

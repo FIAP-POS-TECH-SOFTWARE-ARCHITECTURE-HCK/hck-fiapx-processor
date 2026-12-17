@@ -51,6 +51,26 @@ Os ids de `VideoProcessado` e `VideoFalhou` são UUID v5 de `videoId + tipo`. Um
 | `ESPERA_DESLIGAMENTO_MS`                                 | `870000`                    |                                                      |
 | `PORT`                                                   | `3003`                      | `/health` e `/metrics`                               |
 
+## Métricas
+
+Em `/metrics`, além das métricas padrão do Node:
+
+| Métrica                                                 | Tipo                      | O que mede                                                                                              |
+| ------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `fiapx_processamento_duracao_segundos{resultado}`       | histograma (5 s a 1800 s) | tempo do recebimento ao resultado publicado                                                             |
+| `fiapx_processamento_frames`                            | histograma                | frames extraídos por vídeo                                                                              |
+| `fiapx_processamento_resultado_total{resultado,codigo}` | contador                  | vídeos por resultado (`SUCESSO`, `FALHA_PERMANENTE`, `FALHA_TRANSITORIA`, `IGNORADO`) e código de falha |
+| `fiapx_processamento_em_andamento`                      | gauge                     | 1 enquanto o pod processa um vídeo                                                                      |
+
+## Deploy
+
+Imagem `node:22-alpine` com ffmpeg. No EKS (`k8s/`):
+
+- Cada pod processa 1 vídeo por vez, com requests de 1 CPU, 1 GiB de memória e 4 GiB de disco temporário, e limites de 2 CPU, 2 GiB e 8 GiB.
+- `/trabalho` é um `emptyDir` de até 8 GiB. `terminationGracePeriodSeconds: 900` dá tempo de terminar o vídeo atual num desligamento.
+- O KEDA escala pela fila `hck-fiapx-processamento-<env>` (1 pod por mensagem): homolog de 0 a 5 pods, prod de 1 a 10. A URL da fila vem do ambiente do container (`queueURLFromEnv`).
+- O CD (`.github/workflows/cd.yml`) usa o workflow comum da organização: `develop` vai para homolog e `main` para prod. Fila e tópico vêm do SSM (`/fiapx/<env>/sqs-processamento-url` e `/fiapx/<env>/sns-eventos-arn`). Não há migrations.
+
 ## Rodando local
 
 Precisa de Node 22, Docker e ffmpeg no PATH.
