@@ -55,6 +55,23 @@ describe("EmpacotadorZip", () => {
 		expect(await entradasDo(corpo)).toEqual(["frame_0001.png", "frame_0002.png", "frame_0003.png"]);
 	});
 
+	it("mantém os frames na ordem do vídeo, mesmo com tamanhos diferentes", async () => {
+		// Arquivos de tamanhos variados terminam o stat fora de ordem quando lidos em paralelo.
+		const nomes = Array.from({ length: 40 }, (_, i) => `frame_${String(i + 1).padStart(4, "0")}.png`);
+		const frames = nomes.map((nome) => join(dir, nome));
+		await Promise.all(frames.map((frame, i) => writeFile(frame, Buffer.alloc(1000 + (i % 7) * 50_000, i))));
+		const s3 = new S3Client({ region: "us-east-1" });
+		let corpo: Buffer | undefined;
+		jest.spyOn(s3, "send").mockImplementation((async (comando: PutObjectCommand) => {
+			corpo = Buffer.from(comando.input.Body as Uint8Array);
+			return {};
+		}) as never);
+
+		await new EmpacotadorZip(s3).enviar("bucket", frames, "zips/u/v.zip");
+
+		expect(await entradasDo(corpo!)).toEqual(nomes);
+	});
+
 	it("frame que não existe aborta o envio", async () => {
 		const s3 = new S3Client({ region: "us-east-1" });
 		jest.spyOn(s3, "send").mockResolvedValue({} as never);

@@ -14,7 +14,9 @@ export class EmpacotadorZip {
 	constructor(private readonly s3: S3Client) {}
 
 	async enviar(bucket: string, frames: string[], chaveZip: string): Promise<{ tamanhoBytes: number }> {
-		const arquivo = archiver("zip", { zlib: { level: 6 } });
+		// Com stat em paralelo (padrão 4), o archiver grava cada frame quando o stat termina, fora da
+		// ordem do vídeo. Um por vez mantém frame_0001, frame_0002... na ordem.
+		const arquivo = archiver("zip", { zlib: { level: 6 }, statConcurrency: 1 });
 		// O archiver usa o pacote readable-stream; o lib-storage só aceita o Readable do Node.
 		const corpo = arquivo.pipe(new PassThrough());
 		const upload = new Upload({
