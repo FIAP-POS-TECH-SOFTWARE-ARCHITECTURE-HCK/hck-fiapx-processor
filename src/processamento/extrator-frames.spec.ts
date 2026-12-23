@@ -69,6 +69,25 @@ describe("ExtratorFrames (ffmpeg simulado)", () => {
 		await rm(dir, { recursive: true, force: true });
 	});
 
+	it("ordena os frames pelo número, também depois de frame_9999", async () => {
+		const executar = jest.fn().mockResolvedValue({ codigo: 0, stdout: "", stderr: "" });
+		const dir = await mkdtemp(join(tmpdir(), "extrator-"));
+		for (const nome of ["frame_10000.png", "frame_9999.png", "frame_0002.png", "frame_10001.png", "frame_0001.png", "outro.txt"]) {
+			await writeFile(join(dir, nome), "");
+		}
+
+		const { frames } = await new ExtratorFrames(executar, "ffmpeg").extrair("/trabalho/v/entrada.mp4", dir);
+
+		expect(frames.map((frame) => basename(frame))).toEqual([
+			"frame_0001.png",
+			"frame_0002.png",
+			"frame_9999.png",
+			"frame_10000.png",
+			"frame_10001.png",
+		]);
+		await rm(dir, { recursive: true, force: true });
+	});
+
 	it("código 1 vira ERRO_FFMPEG com a 1ª linha do stderr e sem /trabalho/", async () => {
 		const executar = jest.fn().mockResolvedValue({
 			codigo: 1,
